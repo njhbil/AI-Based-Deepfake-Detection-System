@@ -1,129 +1,178 @@
-import numpy as np
-import pandas as pd
-from keras.applications.mobilenet import preprocess_input
-from tensorflow.keras.applications.mobilenet_v2 import MobileNetV2
-from tensorflow.keras.models import Sequential
-from tensorflow.keras.layers import Dropout, Dense, BatchNormalization, Flatten, GlobalAveragePooling2D
-from keras.callbacks import ModelCheckpoint, EarlyStopping, ReduceLROnPlateau, Callback
 import tensorflow as tf
-from sklearn.model_selection import train_test_split
-import matplotlib.pyplot as plt
-from tensorflow.keras.optimizers import Adam
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
-import cv2
-from tqdm.notebook import tqdm_notebook as tqdm
+from tensorflow.keras.applications import MobileNetV2
+from tensorflow.keras.layers import Dense, GlobalAveragePooling2D, Dropout
+from tensorflow.keras.models import Model
+from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint, ReduceLROnPlateau
+import matplotlib.pyplot as plt
 import os
 
-# Define paths
-real = "real_and_fake_face_detection/real_and_fake_face/training_real/"
-fake = "real_and_fake_face_detection/real_and_fake_face/training_fake/"
+print("🚀 Simple & Effective DeepFake Detection Training...")
 
-# Load image paths
-real_path = os.listdir(real)
-fake_path = os.listdir(fake)
+# Path dataset
+DATASET_PATH = '../real_and_fake_face_detection/real_and_fake_face'
 
-# Visualizing real and fake faces
-def load_img(path):
-    image = cv2.imread(path)
-    image = cv2.resize(image, (224, 224))
-    return image[..., ::-1]
+# Cek dataset
+print(f"\n📁 Checking dataset at: {DATASET_PATH}")
+if os.path.exists(DATASET_PATH):
+    for folder in ['training_real', 'training_fake']:
+        folder_path = os.path.join(DATASET_PATH, folder)
+        if os.path.exists(folder_path):
+            count = len([f for f in os.listdir(folder_path) if f.endswith(('.jpg', '.jpeg', '.png'))])
+            print(f"  ✅ {folder}: {count} images")
 
-fig = plt.figure(figsize=(10, 10))
-for i in range(16):
-    plt.subplot(4, 4, i + 1)
-    plt.imshow(load_img(real + real_path[i]), cmap='gray')
-    plt.suptitle("Real faces", fontsize=20)
-    plt.axis('off')
-plt.show()
+# Konfigurasi
+BATCH_SIZE = 16  # Lebih besar untuk stabilitas
+IMG_SIZE = 96    # Lebih kecil untuk efisiensi
 
-fig = plt.figure(figsize=(10, 10))
-for i in range(16):
-    plt.subplot(4, 4, i + 1)
-    plt.imshow(load_img(fake + fake_path[i]), cmap='gray')
-    plt.suptitle("Fake faces", fontsize=20)
-    plt.title(fake_path[i][:4])
-    plt.axis('off')
-plt.show()
+# Data Augmentation - AGRESIF untuk generalisasi
+print("\n📦 Setting up aggressive data augmentation...")
+train_datagen = ImageDataGenerator(
+    rescale=1./255,
+    rotation_range=30,
+    width_shift_range=0.3,
+    height_shift_range=0.3,
+    shear_range=0.2,
+    zoom_range=0.2,
+    horizontal_flip=True,
+    brightness_range=[0.8, 1.2],
+    fill_mode='nearest',
+    validation_split=0.2
+)
 
-# Data augmentation
-dataset_path = "real_and_fake_face"
-data_with_aug = ImageDataGenerator(horizontal_flip=True,
-                                   vertical_flip=False,
-                                   rescale=1./255,
-                                   validation_split=0.2)
-train = data_with_aug.flow_from_directory(dataset_path,
-                                          class_mode="binary",
-                                          target_size=(96, 96),
-                                          batch_size=32,
-                                          subset="training")
-val = data_with_aug.flow_from_directory(dataset_path,
-                                          class_mode="binary",
-                                          target_size=(96, 96),
-                                          batch_size=32,
-                                          subset="validation")
+# Load data
+print("📂 Loading data...")
+train_generator = train_datagen.flow_from_directory(
+    DATASET_PATH,
+    target_size=(IMG_SIZE, IMG_SIZE),
+    batch_size=BATCH_SIZE,
+    class_mode='binary',
+    subset='training',
+    shuffle=True
+)
 
-# MobileNetV2 model
-mnet = MobileNetV2(include_top=False, weights="imagenet", input_shape=(96, 96, 3))
-tf.keras.backend.clear_session()
+validation_generator = train_datagen.flow_from_directory(
+    DATASET_PATH,
+    target_size=(IMG_SIZE, IMG_SIZE),
+    batch_size=BATCH_SIZE,
+    class_mode='binary',
+    subset='validation',
+    shuffle=False
+)
 
-model = Sequential([mnet,
-                    GlobalAveragePooling2D(),
-                    Dense(512, activation="relu"),
-                    BatchNormalization(),
-                    Dropout(0.3),
-                    Dense(128, activation="relu"),
-                    Dropout(0.1),
-                    Dense(2, activation="softmax")])
+print(f"\n📊 Dataset Summary:")
+print(f"  Training samples: {train_generator.samples}")
+print(f"  Validation samples: {validation_generator.samples}")
+print(f"  Classes: {train_generator.class_indices}")
 
-model.layers[0].trainable = False
+# Build SIMPLE model dengan MobileNetV2 (lebih ringan, lebih efektif)
+print("\n🏗️ Building MobileNetV2 model...")
+base_model = MobileNetV2(weights='imagenet', include_top=False, input_shape=(IMG_SIZE, IMG_SIZE, 3))
 
-model.compile(loss="sparse_categorical_crossentropy", optimizer="adam", metrics=["accuracy"])
+# Unfreeze semua layers kecuali beberapa layer awal
+base_model.trainable = True
+for layer in base_model.layers[:100]:
+    layer.trainable = False
 
-model.summary()
+# Simple classifier
+x = base_model.output
+x = GlobalAveragePooling2D()(x)
+x = Dropout(0.5)(x)
+x = Dense(128, activation='relu')(x)  # Lebih sederhana
+x = Dropout(0.3)(x)
+predictions = Dense(1, activation='sigmoid')(x)
+
+model = Model(inputs=base_model.input, outputs=predictions)
+
+# Compile dengan learning rate optimal
+model.compile(
+    optimizer=tf.keras.optimizers.Adam(learning_rate=0.0005),  # Sweet spot
+    loss='binary_crossentropy',
+    metrics=['accuracy']
+)
+
+print(f"\n📋 Model Summary:")
+print(f"  Total parameters: {model.count_params():,}")
 
 # Callbacks
-def scheduler(epoch):
-    if epoch <= 2:
-        return 0.001
-    elif epoch > 2 and epoch <= 15:
-        return 0.0001
-    else:
-        return 0.00001
+callbacks = [
+    EarlyStopping(
+        monitor='val_accuracy',
+        patience=15,
+        restore_best_weights=True,
+        verbose=1
+    ),
+    ModelCheckpoint(
+        'best_model.h5',
+        monitor='val_accuracy',
+        save_best_only=True,
+        mode='max',
+        verbose=1
+    ),
+    ReduceLROnPlateau(
+        monitor='val_loss',
+        factor=0.5,
+        patience=5,
+        min_lr=1e-7,
+        verbose=1
+    )
+]
 
-lr_callbacks = tf.keras.callbacks.LearningRateScheduler(scheduler)
-hist = model.fit(train,
-                 epochs=20,
-                 callbacks=[lr_callbacks],
-                 validation_data=val)
+# Training
+print("\n🎓 Starting training...")
+print("⏳ Target: 90%+ accuracy\n")
 
-# Save model
+history = model.fit(
+    train_generator,
+    epochs=100,  # Banyak tapi ada early stopping
+    validation_data=validation_generator,
+    callbacks=callbacks,
+    verbose=1
+)
+
+# Save final model
+print("\n💾 Saving final model...")
 model.save('deepfake_detection_model.h5')
+print("✅ Model saved!")
 
-# Visualizing accuracy and loss
-epochs = 20
-train_loss = hist.history['loss']
-val_loss = hist.history['val_loss']
-train_acc = hist.history['accuracy']
-val_acc = hist.history['val_accuracy']
-xc = range(epochs)
+# Results
+final_train_acc = max(history.history['accuracy']) * 100
+final_val_acc = max(history.history['val_accuracy']) * 100
 
-plt.figure(1, figsize=(7, 5))
-plt.plot(xc, train_loss)
-plt.plot(xc, val_loss)
-plt.xlabel('Number of Epochs')
-plt.ylabel('Loss')
-plt.title('Train Loss vs Validation Loss')
-plt.grid(True)
-plt.legend(['Train', 'Validation'])
-plt.style.use(['classic'])
+print(f"\n📈 Training Results:")
+print(f"  Best Training Accuracy: {final_train_acc:.2f}%")
+print(f"  Best Validation Accuracy: {final_val_acc:.2f}%")
 
-plt.figure(2, figsize=(7, 5))
-plt.plot(xc, train_acc)
-plt.plot(xc, val_acc)
-plt.xlabel('Number of Epochs')
+# Plot
+plt.figure(figsize=(14, 5))
+
+plt.subplot(1, 2, 1)
+plt.plot(history.history['accuracy'], label='Training Accuracy', linewidth=2)
+plt.plot(history.history['val_accuracy'], label='Validation Accuracy', linewidth=2)
+plt.title(f'Model Accuracy (Best: {final_val_acc:.1f}%)', fontsize=14, fontweight='bold')
+plt.xlabel('Epoch')
 plt.ylabel('Accuracy')
-plt.title('Train Accuracy vs Validation Accuracy')
-plt.grid(True)
-plt.legend(['Train', 'Validation'], loc=4)
-plt.style.use(['classic'])
-plt.show()
+plt.legend()
+plt.grid(True, alpha=0.3)
+
+plt.subplot(1, 2, 2)
+plt.plot(history.history['loss'], label='Training Loss', linewidth=2)
+plt.plot(history.history['val_loss'], label='Validation Loss', linewidth=2)
+plt.title('Model Loss', fontsize=14, fontweight='bold')
+plt.xlabel('Epoch')
+plt.ylabel('Loss')
+plt.legend()
+plt.grid(True, alpha=0.3)
+
+plt.tight_layout()
+plt.savefig('training_history.png', dpi=300)
+print("📊 Training plot saved!")
+
+if final_val_acc >= 90:
+    print("\n🎉 SUCCESS! Akurasi mencapai 90%+ ✅")
+elif final_val_acc >= 85:
+    print("\n✅ Good! Akurasi di atas 85%")
+else:
+    print("\n⚠️ Akurasi masih perlu ditingkatkan")
+
+print("\n📌 Next: py -3.11 -m streamlit run app.py")

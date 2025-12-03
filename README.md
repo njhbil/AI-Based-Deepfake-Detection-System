@@ -1,46 +1,147 @@
-# DeepFake-Detection-and-Prevention-A-Comprehensive-approach-using-AI
-## Table of Contents
-* [Introduction](https://github.com/Ramya-Mahi/DeepFake-Detection-and-Prevention-A-Comprehensive-approach-using-AI?tab=readme-ov-file#introduction)
-* [Documentation](https://github.com/Ramya-Mahi/DeepFake-Detection-and-Prevention-A-Comprehensive-approach-using-AI/blob/main/README.md#documentation)
-* [Code](https://github.com/Ramya-Mahi/DeepFake-Detection-and-Prevention-A-Comprehensive-approach-using-AI/blob/main/README.md#code)
-* [Usage](https://github.com/Ramya-Mahi/DeepFake-Detection-and-Prevention-A-Comprehensive-approach-using-AI/blob/main/README.md#usage)
-* [Result Snapshots](https://github.com/Ramya-Mahi/DeepFake-Detection-and-Prevention-A-Comprehensive-approach-using-AI/blob/main/README.md#result-snapshots)
-* [Tools](https://github.com/Ramya-Mahi/DeepFake-Detection-and-Prevention-A-Comprehensive-approach-using-AI/blob/main/README.md#tools)
+# DeepFake Detection and Prevention - AI-Based Approach
 
+![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-2.13+-orange.svg)
+![Streamlit](https://img.shields.io/badge/Streamlit-1.28+-red.svg)
+![License](https://img.shields.io/badge/License-MIT-green.svg)
 
-## Introduction
-Welcome to my Deepfake Detection and Prevention project! In this comprehensive approach, I utilize advanced AI techniques to tackle the growing challenge of deepfake images. By leveraging machine learning algorithms and neural networks, this project aims to identify and mitigate the impact of manipulated images. You'll find detailed documentation, code implementations, and datasets used to train and test our models. Whether you're a researcher, developer, or just curious about AI's role in combating digital misinformation, this repository offers valuable insights and tools to understand and counter deepfakes effectively.
+Sistem deteksi deepfake berbasis AI dengan penjelasan detail menggunakan Deep Learning dan Computer Vision.
 
-## Documentation
-Check out the documentation of the project by clicking [here](https://github.com/Ramya-Mahi/DeepFake-Detection-and-Prevention-A-Comprehensive-approach-using-AI/blob/main/Deep%20Fake%20Project%20Documentation.pdf)!
+---
 
-## Code
-Check out the code of the project by clicking [here](https://github.com/Ramya-Mahi/DeepFake-Detection-and-Prevention-A-Comprehensive-approach-using-AI/tree/main/Code)!
+## 📋 Table of Contents
+* [Introduction](#introduction)
+* [Features](#features)
+* [Installation](#installation)
+* [Usage](#usage)
+* [Model Training](#model-training)
+* [Technical Details](#technical-details)
+* [Project Structure](#project-structure)
+* [Screenshots](#screenshots)
+* [Contributing](#contributing)
 
-## Usage
-**1. Clone the repository:** Clone the repository to your local machine.<br>
-**2. Install Dependancies:** Install required dependancies.<br>
-**3. Run the Application:** Start the application using Streamlit by running the following command in your terminal:
-`
-  streamlit run app.py
-`
-<br>
-**4. Open the Application:** After running the command a new tab will automatically open in your default web browser.<br>
-**5. Upload an Image:** In the web application you'll find an interface to upload an image. Browse and select the image you want to analyze for deepfake detection.<br>
-**6. Analyze the Image:** Once the image is uploaded, the tool will process it and provide you with a result indicating whether the image is a deepfake or real.<br>
+---
 
-## Result Snapshots
-The project's introduction and goal are displayed in the front-end user interface (UI) of the model, which is displayed when we run the command streamlit run app.py.<br>
-![Screenshot 2024-07-23 210810](https://github.com/user-attachments/assets/a6accefd-e20d-45db-b639-2c6e755ebc23)<br>
-Then, in order for the user to determine if an image is real or fake, they must select one from the testing images that have been trained into the model.<br>
-![Screenshot 2024-07-23 210853](https://github.com/user-attachments/assets/80529dfd-b428-434e-bd71-246aac435a7f)<br>
-The model will identify the selected image for detection as real if it is, and it will provide the outcome as real along with an explanation of why it is real.<br>
-![Screenshot 2024-06-09 173651](https://github.com/user-attachments/assets/c5e084a8-c33f-4d6d-84ee-27016760d58e)<br>
-The model will identify the selected image for detection as fake and present the output as fake along with an explanation of why it is fake.<br>
-![Screenshot 2024-06-09 173818](https://github.com/user-attachments/assets/2336d6df-7ebc-4cda-939b-f9da21e5a22b)
+## 🎯 Introduction
 
-## Tools
-Pycharm
+Sistem deteksi deepfake berbasis AI menggunakan Deep Learning dan Computer Vision untuk mengidentifikasi gambar yang dimanipulasi.
 
-## Thanks for Watching
-Thank you for checking out my Deepfake Detection and Prevention project! If you found this project useful or interesting, please consider giving it a star🌟 on GitHub. Your support is greatly appreciated!
+**Fitur Utama:**
+- 🤖 AI detection dengan MobileNetV2
+- 🔍 Analisis detail (edge, color, texture, lighting)
+- 📊 Web interface dengan Streamlit
+- ⚡ Hasil deteksi dalam hitungan detik
+
+---
+
+## 🚀 Quick Start
+
+### 1. Install Dependencies
+
+**Download & Install:**
+- **Python 3.11+** - [Download here](https://www.python.org/downloads/)
+- **Git** (optional) - Untuk clone repository
+
+**Install packages:**
+```bash
+cd Code
+py -3.11 -m pip install -r requirements.txt
+```
+
+**Dependencies yang akan ter-install:**
+- `tensorflow>=2.13.0` - Deep Learning framework
+- `streamlit>=1.28.0` - Web UI
+- `opencv-python>=4.8.0` - Computer Vision
+- `pillow>=10.0.0` - Image processing
+- `numpy>=1.24.0` - Numerical computing
+- `matplotlib>=3.7.0` - Plotting (untuk training)
+
+### 2. Run Application
+
+```bash
+py -3.11 -m streamlit run app.py
+```
+
+Browser otomatis buka di `http://localhost:8501`
+
+### 3. Cara Pakai
+
+1. Upload gambar (JPG/PNG/JPEG)
+2. Tunggu hasil deteksi
+3. Lihat analisis di 3 tab:
+   - **Kesimpulan** → FAKE/REAL + confidence score
+   - **Analisis Detail** → Parameter teknis
+   - **Informasi Teknik** → Penjelasan deepfake
+
+---
+
+## 🎓 Model Training (Optional)
+
+Untuk melatih ulang model:
+
+```bash
+cd Code
+py -3.11 train.py
+```
+
+**Training Info:**
+- Architecture: MobileNetV2
+- Dataset: 2,041 images (1,081 real + 960 fake)
+- Training time: ~30-60 menit
+- Best accuracy: ~62% validation, ~88% training
+- Output: `best_model.h5` dan `training_history.png`
+
+---
+
+## 🔬 Technical Details
+
+**Model:** MobileNetV2 (pre-trained on ImageNet)  
+**Input:** 96×96×3 images  
+**Parameters:** ~3.5M  
+**Detection Methods:**
+1. Edge artifacts detection
+2. Color distribution analysis
+3. Texture & skin examination
+4. Lighting consistency
+5. Face detection validation
+6. Neural network features
+
+**Performance:**
+- Validation Accuracy: 62.25%
+- Training Accuracy: 87.88%
+- Inference Time: <1 second
+
+---
+
+## 📁 Project Structure
+
+```
+DeepFake-Detection/
+├── Code/
+│   ├── app.py                      # Aplikasi Streamlit
+│   ├── train.py                    # Training script
+│   ├── requirements.txt            # Dependencies
+│   ├── best_model.h5              # Model terbaik
+│   └── deepfake_detection_model.h5 # Model final
+├── real_and_fake_face_detection/   # Dataset
+└── README.md
+```
+
+---
+
+## ⚠️ Disclaimer
+
+- Sistem ini **alat bantu**, bukan solusi 100% akurat
+- Accuracy ~62% (masih dalam pengembangan)
+- **Selalu verifikasi manual** untuk keputusan penting
+- Gunakan untuk **edukasi dan penelitian**
+
+---
+
+## 📞 Support
+
+Issues atau saran? Silakan buat issue di GitHub.
+
+---
+
+**© 2025 DeepFake Detection System** | Built with ❤️ using AI & Computer Vision
