@@ -1,147 +1,89 @@
 # DeepFake Detection and Prevention - AI-Based Approach
 
-![Python](https://img.shields.io/badge/Python-3.11+-blue.svg)
-![TensorFlow](https://img.shields.io/badge/TensorFlow-2.13+-orange.svg)
-![Streamlit](https://img.shields.io/badge/Streamlit-1.28+-red.svg)
-![License](https://img.shields.io/badge/License-MIT-green.svg)
+Aplikasi web untuk mendeteksi gambar wajah deepfake. Model klasifikasi berbasis MobileNetV2 (transfer learning, TensorFlow/Keras) dipadukan dengan analisis citra sederhana memakai OpenCV, lalu hasilnya ditampilkan lewat antarmuka Streamlit beserta penjelasannya. Proyek ini untuk edukasi dan penelitian.
 
-Sistem deteksi deepfake berbasis AI dengan penjelasan detail menggunakan Deep Learning dan Computer Vision.
+## Fitur
 
----
+- Upload gambar wajah (JPG, JPEG, PNG) dan dapatkan hasil **FAKE** atau **REAL** beserta confidence score.
+- Hasil analisis dalam tiga tab:
+  - **Kesimpulan**: hasil prediksi dan tingkat kepercayaan (rendah, sedang, tinggi, sangat tinggi).
+  - **Analisis Detail**: lima pemeriksaan citra dengan OpenCV, yaitu kepadatan tepi (Canny), variasi warna (HSV), tekstur (Laplacian), pencahayaan, dan deteksi wajah (Haar cascade).
+  - **Informasi Teknik**: penjelasan jenis-jenis teknik deepfake (face-swap, GAN, face reenactment, frame video).
+- Panel spesifikasi model dan nilai mentah prediksi (skor > 0.5 dibaca sebagai fake oleh aplikasi).
+- Script training untuk melatih ulang model dari dataset di repo.
 
-## 📋 Table of Contents
-* [Introduction](#introduction)
-* [Features](#features)
-* [Installation](#installation)
-* [Usage](#usage)
-* [Model Training](#model-training)
-* [Technical Details](#technical-details)
-* [Project Structure](#project-structure)
-* [Screenshots](#screenshots)
-* [Contributing](#contributing)
+## Tech stack
 
----
+- Python
+- TensorFlow / Keras (MobileNetV2, pre-trained ImageNet)
+- Streamlit
+- OpenCV (`opencv-python`)
+- Pillow, NumPy, Matplotlib
 
-## 🎯 Introduction
+Versi minimum ada di `Code/requirements.txt`.
 
-Sistem deteksi deepfake berbasis AI menggunakan Deep Learning dan Computer Vision untuk mengidentifikasi gambar yang dimanipulasi.
-
-**Fitur Utama:**
-- 🤖 AI detection dengan MobileNetV2
-- 🔍 Analisis detail (edge, color, texture, lighting)
-- 📊 Web interface dengan Streamlit
-- ⚡ Hasil deteksi dalam hitungan detik
-
----
-
-## 🚀 Quick Start
-
-### 1. Install Dependencies
-
-**Download & Install:**
-- **Python 3.11+** - [Download here](https://www.python.org/downloads/)
-- **Git** (optional) - Untuk clone repository
-
-**Install packages:**
-```bash
-cd Code
-py -3.11 -m pip install -r requirements.txt
-```
-
-**Dependencies yang akan ter-install:**
-- `tensorflow>=2.13.0` - Deep Learning framework
-- `streamlit>=1.28.0` - Web UI
-- `opencv-python>=4.8.0` - Computer Vision
-- `pillow>=10.0.0` - Image processing
-- `numpy>=1.24.0` - Numerical computing
-- `matplotlib>=3.7.0` - Plotting (untuk training)
-
-### 2. Run Application
-
-```bash
-py -3.11 -m streamlit run app.py
-```
-
-Browser otomatis buka di `http://localhost:8501`
-
-### 3. Cara Pakai
-
-1. Upload gambar (JPG/PNG/JPEG)
-2. Tunggu hasil deteksi
-3. Lihat analisis di 3 tab:
-   - **Kesimpulan** → FAKE/REAL + confidence score
-   - **Analisis Detail** → Parameter teknis
-   - **Informasi Teknik** → Penjelasan deepfake
-
----
-
-## 🎓 Model Training (Optional)
-
-Untuk melatih ulang model:
-
-```bash
-cd Code
-py -3.11 train.py
-```
-
-**Training Info:**
-- Architecture: MobileNetV2
-- Dataset: 2,041 images (1,081 real + 960 fake)
-- Training time: ~30-60 menit
-- Best accuracy: ~62% validation, ~88% training
-- Output: `best_model.h5` dan `training_history.png`
-
----
-
-## 🔬 Technical Details
-
-**Model:** MobileNetV2 (pre-trained on ImageNet)  
-**Input:** 96×96×3 images  
-**Parameters:** ~3.5M  
-**Detection Methods:**
-1. Edge artifacts detection
-2. Color distribution analysis
-3. Texture & skin examination
-4. Lighting consistency
-5. Face detection validation
-6. Neural network features
-
-**Performance:**
-- Validation Accuracy: 62.25%
-- Training Accuracy: 87.88%
-- Inference Time: <1 second
-
----
-
-## 📁 Project Structure
+## Struktur folder
 
 ```
-DeepFake-Detection/
+ai-based-deepfake-detection-system/
 ├── Code/
-│   ├── app.py                      # Aplikasi Streamlit
-│   ├── train.py                    # Training script
-│   ├── requirements.txt            # Dependencies
-│   ├── best_model.h5              # Model terbaik
-│   └── deepfake_detection_model.h5 # Model final
-├── real_and_fake_face_detection/   # Dataset
+│   ├── app.py                       # Aplikasi Streamlit
+│   ├── train.py                     # Script training model
+│   ├── requirements.txt             # Dependency Python
+│   ├── best_model.h5                # Model dengan val_accuracy terbaik (checkpoint)
+│   ├── deepfake_detection_model.h5  # Model akhir setelah training
+│   └── training_history.png         # Grafik akurasi dan loss hasil training
+├── real_and_fake_face_detection/
+│   └── real_and_fake_face/
+│       ├── training_fake/           # 960 gambar wajah fake
+│       └── training_real/           # 1.081 gambar wajah asli
 └── README.md
 ```
 
----
+Nama file di `training_fake/` diawali `easy_` (240), `mid_` (480), atau `hard_` (240). Total dataset 2.041 gambar.
 
-## ⚠️ Disclaimer
+## Cara menjalankan
 
-- Sistem ini **alat bantu**, bukan solusi 100% akurat
-- Accuracy ~62% (masih dalam pengembangan)
-- **Selalu verifikasi manual** untuk keputusan penting
-- Gunakan untuk **edukasi dan penelitian**
+Semua perintah dijalankan dari folder `Code/`, karena `app.py` dan `train.py` memakai path relatif (file model dan dataset dicari relatif terhadap folder ini).
 
----
+### 1. Install dependency
 
-## 📞 Support
+```bash
+cd Code
+pip install -r requirements.txt
+```
 
-Issues atau saran? Silakan buat issue di GitHub.
+Di Windows dengan Python Launcher, perintah yang dipakai di proyek ini adalah `py -3.11 -m pip install -r requirements.txt`.
 
----
+### 2. Jalankan aplikasi
 
-**© 2025 DeepFake Detection System** | Built with ❤️ using AI & Computer Vision
+```bash
+streamlit run app.py
+```
+
+atau `py -3.11 -m streamlit run app.py` di Windows. Aplikasi terbuka di `http://localhost:8501`.
+
+`app.py` memuat `best_model.h5` jika ada, dan memakai `deepfake_detection_model.h5` sebagai cadangan. Kedua file sudah ada di repo, jadi training tidak wajib.
+
+### 3. Melatih ulang model (opsional)
+
+```bash
+python train.py
+```
+
+Ringkasan konfigurasi di `train.py`:
+
+- Input 96×96×3, batch size 16
+- Augmentasi data (rotasi, geser, shear, zoom, flip horizontal, brightness)
+- 80% data untuk training, 20% untuk validasi (`validation_split=0.2`)
+- 100 layer awal MobileNetV2 dibekukan, ditambah `GlobalAveragePooling2D`, `Dropout`, `Dense(128)`, dan output sigmoid
+- Optimizer Adam (learning rate 0.0005), maksimal 100 epoch dengan early stopping
+- Output: `best_model.h5`, `deepfake_detection_model.h5`, dan `training_history.png`
+
+Menurut catatan proyek, akurasi validasi model saat ini sekitar 62%. Lihat `Code/training_history.png` untuk grafik training.
+
+## Disclaimer
+
+- Sistem ini alat bantu, bukan pendeteksi yang 100% akurat. Akurasi validasi masih sekitar 62%.
+- Selalu verifikasi dari sumber lain untuk keputusan penting.
+- Gunakan untuk edukasi dan penelitian.
